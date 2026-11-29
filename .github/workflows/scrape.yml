@@ -19,10 +19,11 @@ name: NU Notice Scraper
 
 on:
   schedule:
-    # Every 30 minutes, at minute 7 and 37 (UTC).
+    # Cron runs in UTC. Bangladesh (Asia/Dhaka) is UTC+6 with no daylight saving.
+    # Hours 4-16 UTC = 10:00-22:59 Dhaka, at minutes 7 and 37 every 30 minutes.
+    # Last run: 16:37 UTC = 22:37 Dhaka. First run: 04:07 UTC = 10:07 Dhaka.
     # Odd minutes avoid the top-of-the-hour congestion on GitHub Actions.
-    # 7,37 UTC = 13:07, 13:37 Dhaka (UTC+6), and so on every 30 minutes.
-    - cron: '7,37 * * * *'
+    - cron: '7,37 4-16 * * *'
   workflow_dispatch: # Manual run from Actions tab -> Run workflow (for testing)
 
 permissions:
