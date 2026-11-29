@@ -1,0 +1,64 @@
+# NU Notice Scraper — GitHub Actions
+# ===================================
+# Runs scraper.php every 30 minutes and syncs NU notices to the backend.
+# This folder is for scraping only.
+#
+# WHERE THIS FILE MUST LIVE IN THE REPO:
+#   .github/workflows/scrape.yml   (exactly this path, on the default branch)
+#
+# In this folder it is already at that path. When you copy this folder's
+# contents to your new repo root, keep the .github folder as it is.
+#
+# SECRETS REQUIRED (Repo -> Settings -> Secrets and variables -> Actions):
+#   SCRAPER_API_KEY   - backend API key (x-api-key header)
+#   BACKEND_POST_URL  - optional, defaults to the URL in scraper.php
+#
+# No secret is written in this file or in scraper.php. Safe for a PUBLIC repo.
+
+name: NU Notice Scraper
+
+on:
+  schedule:
+    # Every 30 minutes, at minute 7 and 37 (UTC).
+    # Odd minutes avoid the top-of-the-hour congestion on GitHub Actions.
+    # 7,37 UTC = 13:07, 13:37 Dhaka (UTC+6), and so on every 30 minutes.
+    - cron: '7,37 * * * *'
+  workflow_dispatch: # Manual run from Actions tab -> Run workflow (for testing)
+
+permissions:
+  contents: read
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, dom, mbstring
+          coverage: none
+
+      - name: Run scraper
+        env:
+          SCRAPER_API_KEY: ${{ secrets.SCRAPER_API_KEY }}
+          BACKEND_POST_URL: ${{ secrets.BACKEND_POST_URL }}
+        run: |
+          php scraper.php --output=scrape-result.json
+          echo "--- result ---"
+          cat scrape-result.json
+
+      # Keep the last result for 7 days so you can debug a failed run.
+      # This is optional. Delete this step if you do not want artifacts.
+      - name: Upload scrape result (for debugging)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrape-result-${{ github.run_number }}
+          path: scrape-result.json
+          retention-days: 7
