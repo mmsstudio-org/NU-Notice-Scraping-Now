@@ -119,7 +119,7 @@ function cliArg(string $name): ?string
 
 loadLocalEnv();
 
-$BACKEND_POST_URL = getenv('BACKEND_POST_URL') ?: 'https://nu-result-archive.vercel.app/api/notices/scrape';
+$BACKEND_POST_URL = getenv('BACKEND_POST_URL');
 
 // API key priority: CLI arg > env var > web ?api_key= . Never a hardcoded value.
 $API_KEY = cliArg('api-key') ?: getenv('SCRAPER_API_KEY') ?: (isset($_GET['api_key']) ? $_GET['api_key'] : null);
@@ -225,7 +225,7 @@ function scrapeSections(array $sections, int $limit): array
                 'title' => $title,
                 'url' => $url,
                 'postDate' => $postDate,
-                'source' => 'PHP Script',
+                'source' => 'Github Workflow | php Script',
             ];
 
             // Deduplicate by URL, keep the newest date.
