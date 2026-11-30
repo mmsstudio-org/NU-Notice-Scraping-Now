@@ -30,8 +30,8 @@
  *
  * ENVIRONMENT VARIABLES
  *  - SCRAPER_API_KEY   (required) Backend API key, header x-api-key
- *  - BACKEND_POST_URL  (optional) Default:
- *                      https://nu-result-archive.vercel.app/api/notices/scrape
+ *  - BACKEND_POST_URL  (required) Backend scrape endpoint, from GitHub Secret
+ *                      Never written in this file.
  *  - SCRAPER_SECTIONS  (optional) Comma list, default:
  *                      section1,section-3,section-4
  *  - OUTPUT_FILE       (optional) Also write the JSON result to this file.
@@ -119,7 +119,11 @@ function cliArg(string $name): ?string
 
 loadLocalEnv();
 
-$BACKEND_POST_URL = getenv('BACKEND_POST_URL');
+$BACKEND_POST_URL = trim((string) getenv('BACKEND_POST_URL'));
+if ($BACKEND_POST_URL === '' || filter_var($BACKEND_POST_URL, FILTER_VALIDATE_URL) === false) {
+    logMsg('ERROR: BACKEND_POST_URL is missing or not a valid URL. Set the GitHub Secret or the .env value.');
+    fail('Missing or invalid BACKEND_POST_URL.', 500);
+}
 
 // API key priority: CLI arg > env var > web ?api_key= . Never a hardcoded value.
 $API_KEY = cliArg('api-key') ?: getenv('SCRAPER_API_KEY') ?: (isset($_GET['api_key']) ? $_GET['api_key'] : null);

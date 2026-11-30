@@ -11,7 +11,10 @@
 #
 # SECRETS REQUIRED (Repo -> Settings -> Secrets and variables -> Actions):
 #   SCRAPER_API_KEY   - backend API key (x-api-key header)
-#   BACKEND_POST_URL  - optional, defaults to the URL in scraper.php
+#
+# VARIABLES REQUIRED (Environment "NU Notice Scraper" -> Variables):
+#   BACKEND_POST_URL  - required, backend scrape endpoint URL
+#   SCRAPER_SECTIONS  - optional, comma list of sections
 #
 # No secret is written in this file or in scraper.php. Safe for a PUBLIC repo.
 
@@ -49,7 +52,8 @@ jobs:
       - name: Run scraper
         env:
           SCRAPER_API_KEY: ${{ secrets.SCRAPER_API_KEY }}
-          BACKEND_POST_URL: ${{ secrets.BACKEND_POST_URL }}
+          BACKEND_POST_URL: ${{ vars.BACKEND_POST_URL }}
+          SCRAPER_SECTIONS: ${{ vars.SCRAPER_SECTIONS }}
         run: |
           php scraper.php --output=scrape-result.json
           echo "--- result ---"
