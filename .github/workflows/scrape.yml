@@ -21,13 +21,15 @@
 name: NU Notice Scraper
 
 on:
-  schedule:
-    # Cron runs in UTC. Bangladesh (Asia/Dhaka) is UTC+6 with no daylight saving.
-    # Hours 4-16 UTC = 10:00-22:59 Dhaka, at minutes 7 and 37 every 30 minutes.
-    # Last run: 16:37 UTC = 22:37 Dhaka. First run: 04:07 UTC = 10:07 Dhaka.
-    # Odd minutes avoid the top-of-the-hour congestion on GitHub Actions.
-    - cron: '7,37 4-16 * * *'
-  workflow_dispatch: # Manual run from Actions tab -> Run workflow (for testing)
+  # Scheduled runs are disabled in this repository. The schedule is triggered
+  # externally by cron-job.org through the GitHub API (workflow_dispatch),
+  # which prevents duplicate runs. To re-enable GitHub's built-in schedule,
+  # uncomment the lines below and remove the cron-job.org job.
+  # schedule:
+  #   # Cron runs in UTC. Asia/Dhaka is UTC+6 with no daylight saving.
+  #   # 4-16 UTC = 10:00-22:59 Dhaka. Minutes 7 and 37 avoid top-of-hour load.
+  #   - cron: '7,37 4-16 * * *'
+  workflow_dispatch: # Manual run from Actions tab, or triggered by cron-job.org
 
 permissions:
   contents: read
